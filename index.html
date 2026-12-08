@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会員手続きページ｜GOLF STUDIO SHADOW</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #111; color: #f5f5f5; line-height: 1.7; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { text-align: center; padding: 24px 0 8px; }
+  header .logo { font-size: 13px; letter-spacing: 0.35em; color: #c9a86a; }
+  header h1 { font-size: 22px; margin-top: 6px; letter-spacing: 0.08em; }
+  header p { font-size: 13px; color: #bbb; margin-top: 8px; }
+  .notice { background: #1d1d1d; border: 1px solid #333; border-left: 4px solid #c9a86a; padding: 12px 14px; font-size: 13px; margin: 18px 0; }
+  .notice strong { color: #c9a86a; }
+  .menu { display: grid; gap: 12px; margin-top: 8px; }
+  .menu button { background: #c9a86a; color: #111; border: none; padding: 18px; font-size: 17px; font-weight: bold; cursor: pointer; letter-spacing: 0.05em; }
+  .menu button.sub { background: #222; color: #f5f5f5; border: 1px solid #c9a86a; }
+  .menu button small { display: block; font-size: 12px; font-weight: normal; margin-top: 4px; }
+  section.flow { display: none; }
+  section.flow.active { display: block; }
+  .step-label { font-size: 12px; color: #c9a86a; letter-spacing: 0.2em; margin: 22px 0 8px; }
+  h2 { font-size: 18px; margin-bottom: 10px; }
+  .plans { display: grid; gap: 10px; }
+  .plans button { background: #1d1d1d; color: #f5f5f5; border: 1px solid #444; padding: 14px; font-size: 16px; text-align: left; cursor: pointer; }
+  .plans button.selected { border-color: #c9a86a; background: #2a2417; color: #fff; }
+  label { display: block; font-size: 13px; color: #ccc; margin: 14px 0 6px; }
+  input, textarea { width: 100%; background: #1d1d1d; border: 1px solid #444; color: #fff; padding: 12px; font-size: 16px; }
+  textarea { min-height: 72px; }
+  .effect { background: #2a2417; border: 1px solid #c9a86a; padding: 14px; margin: 18px 0; font-size: 15px; }
+  .effect strong { color: #c9a86a; font-size: 17px; }
+  .submit { width: 100%; background: #c9a86a; color: #111; border: none; padding: 16px; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 18px; }
+  .submit:disabled { background: #555; color: #999; }
+  .back { background: none; border: none; color: #aaa; font-size: 13px; cursor: pointer; margin-top: 16px; text-decoration: underline; }
+  .done { text-align: center; padding: 40px 0; display: none; }
+  .done.active { display: block; }
+  .done h2 { font-size: 20px; color: #c9a86a; margin-bottom: 12px; }
+  .done p { font-size: 14px; color: #ddd; }
+  .warn { color: #e8b4b4; font-size: 13px; margin-top: 8px; display: none; }
+  footer { text-align: center; font-size: 11px; color: #777; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">GOLF STUDIO SHADOW</div>
+    <h1>会員手続きページ</h1>
+    <p>プラン変更・休会のお手続きがオンラインで完結します。</p>
+  </header>
+
+  <div class="notice">
+    お手続きの締め切りは<strong>毎月20日</strong>です。20日までのお申し出で<strong>翌月分から</strong>変更となります（20日を過ぎた場合は翌々月分からとなります）。<br>
+    <span id="today-effect"></span>
+  </div>
+
+  <!-- メニュー -->
+  <div id="menu" class="menu">
+    <button id="btn-plan">プラン変更<small>ご利用プランの変更はこちら</small></button>
+    <button id="btn-pause" class="sub">休会<small>一時的なお休みはこちら</small></button>
+    <button id="btn-resume" class="sub">再開<small>休会からの再開はこちら</small></button>
+  </div>
+
+  <!-- プラン変更フロー -->
+  <section id="flow-plan" class="flow">
+    <div class="step-label">STEP 1</div>
+    <h2>現在のプラン</h2>
+    <div class="plans" id="plan-current"></div>
+
+    <div class="step-label">STEP 2</div>
+    <h2>変更後のプラン</h2>
+    <div class="plans" id="plan-next"></div>
+
+    <div class="step-label">STEP 3</div>
+    <h2>お客様情報</h2>
+    <label>氏名（必須）</label>
+    <input type="text" id="plan-name" autocomplete="name">
+    <label>電話番号（必須）</label>
+    <input type="tel" id="plan-tel" autocomplete="tel">
+    <label>メールアドレス（必須）</label>
+    <input type="email" id="plan-email" autocomplete="email">
+    <label>備考（任意）</label>
+    <textarea id="plan-note"></textarea>
+
+    <div class="effect" id="plan-effect"></div>
+    <p class="warn" id="plan-warn">未入力の項目があります。現在のプラン・変更後のプラン・氏名・電話番号・メールアドレスをご確認ください。</p>
+    <button class="submit" id="plan-submit">この内容で申し込む</button>
+    <button class="back" data-back>← 手続きの選択に戻る</button>
+  </section>
+
+  <!-- 休会フロー -->
+  <section id="flow-pause" class="flow">
+    <div class="step-label">STEP 1</div>
+    <h2>現在のプラン</h2>
+    <div class="plans" id="pause-current"></div>
+
+    <div class="step-label">STEP 2</div>
+    <h2>お客様情報</h2>
+    <label>氏名（必須）</label>
+    <input type="text" id="pause-name" autocomplete="name">
+    <label>電話番号（必須）</label>
+    <input type="tel" id="pause-tel" autocomplete="tel">
+    <label>メールアドレス（必須）</label>
+    <input type="email" id="pause-email" autocomplete="email">
+    <label>休会の理由（任意）</label>
+    <textarea id="pause-reason"></textarea>
+    <label>備考（任意）</label>
+    <textarea id="pause-note"></textarea>
+
+    <div class="effect" id="pause-effect"></div>
+    <div class="notice">
+      <strong>ご注意：</strong>休会後、<strong>1年間ご利用がない場合は退会</strong>となります。あらかじめご了承ください。再開をご希望の場合は、店舗までご連絡ください。
+    </div>
+    <p class="warn" id="pause-warn">未入力の項目があります。現在のプラン・氏名・電話番号・メールアドレスをご確認ください。</p>
+    <button class="submit" id="pause-submit">この内容で申し込む</button>
+    <button class="back" data-back>← 手続きの選択に戻る</button>
+  </section>
+
+  <!-- 再開フロー -->
+  <section id="flow-resume" class="flow">
+    <div class="step-label">STEP 1</div>
+    <h2>再開するプラン</h2>
+    <div class="plans" id="resume-plan"></div>
+
+    <div class="step-label">STEP 2</div>
+    <h2>お客様情報</h2>
+    <label>氏名（必須）</label>
+    <input type="text" id="resume-name" autocomplete="name">
+    <label>電話番号（必須）</label>
+    <input type="tel" id="resume-tel" autocomplete="tel">
+    <label>メールアドレス（必須）</label>
+    <input type="email" id="resume-email" autocomplete="email">
+    <label>備考（任意）</label>
+    <textarea id="resume-note"></textarea>
+
+    <div class="effect" id="resume-effect"></div>
+    <p class="warn" id="resume-warn">未入力の項目があります。再開するプラン・氏名・電話番号・メールアドレスをご確認ください。</p>
+    <button class="submit" id="resume-submit">この内容で申し込む</button>
+    <button class="back" data-back>← 手続きの選択に戻る</button>
+  </section>
+
+  <!-- 完了 -->
+  <div id="done" class="done">
+    <h2 id="done-title">お手続きが完了しました</h2>
+    <p id="done-body"></p>
+    <p style="margin-top:12px;">内容を確認のうえ、店舗よりご連絡する場合がございます。</p>
+  </div>
+
+  <footer>GOLF STUDIO SHADOW（合同会社ONE FOR DREAM）</footer>
+</div>
+
+<script>
+// ===== Googleフォーム送信先（フォーム作成後に設定） =====
+const FORM_PLAN = { url: "https://docs.google.com/forms/d/e/1FAIpQLSdVA1iWNQD5SBtHAfyzoWLnvqfXMeAZKhuw8x4iClqcRtgYtw/formResponse", entries: { name: "entry.1204246648", tel: "entry.1611920153", email: "entry.40422318", current: "entry.792222132", next: "entry.83166768", effect: "entry.1149588029", note: "entry.215976985" } };
+const FORM_PAUSE = { url: "https://docs.google.com/forms/d/e/1FAIpQLSeXHyH63E9F7x5f-fWXb5wnr4CCwdPq5gBLAgXQTxQkfP54KA/formResponse", entries: { name: "entry.265544761", tel: "entry.555837839", email: "entry.981538175", current: "entry.1791358675", effect: "entry.765242560", reason: "entry.196624900", note: "entry.312216373" } };
+const FORM_RESUME = { url: "https://docs.google.com/forms/d/e/1FAIpQLSdc9CkYw8v_VzdJnwnEE2dY-s2znd8uHXKPmqJKJLpZms_APg/formResponse", entries: { name: "entry.37365424", tel: "entry.587833218", email: "entry.217052164", plan: "entry.98120255", effect: "entry.109477429", note: "entry.243831805" } };
+
+const PLANS = ["月1回コース", "月2回コース", "月4回コース", "フレックス会員"];
+const PLANS_WITH_OTHER = PLANS.concat(["その他"]);
+
+// 適用月の計算: 当日が20日まで→翌月 / 21日以降→翌々月
+function effectiveDate() {
+  const now = new Date();
+  const add = now.getDate() <= 20 ? 1 : 2;
+  const d = new Date(now.getFullYear(), now.getMonth() + add, 1);
+  return { year: d.getFullYear(), month: d.getMonth() + 1 };
+}
+function effectiveText() {
+  const e = effectiveDate();
+  return e.year + "年" + e.month + "月分";
+}
+(function () {
+  const now = new Date();
+  document.getElementById("today-effect").textContent =
+    "本日（" + (now.getMonth() + 1) + "月" + now.getDate() + "日）のお申し込みは、" + effectiveText() + "から変更となります。";
+})();
+
+function buildPlanButtons(containerId, options, onSelect) {
+  const c = document.getElementById(containerId);
+  options.forEach(function (p) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = p;
+    b.addEventListener("click", function () {
+      c.querySelectorAll("button").forEach(function (x) { x.classList.remove("selected"); });
+      b.classList.add("selected");
+      onSelect(p);
+    });
+    c.appendChild(b);
+  });
+}
+
+const state = { planCurrent: "", planNext: "", pauseCurrent: "", resumePlan: "" };
+buildPlanButtons("plan-current", PLANS_WITH_OTHER, function (p) { state.planCurrent = p; });
+buildPlanButtons("plan-next", PLANS, function (p) { state.planNext = p; });
+buildPlanButtons("pause-current", PLANS_WITH_OTHER, function (p) { state.pauseCurrent = p; });
+buildPlanButtons("resume-plan", PLANS, function (p) { state.resumePlan = p; });
+
+document.getElementById("plan-effect").innerHTML =
+  "このお申し込みは <strong>" + effectiveText() + "</strong> からプランが変更となります。";
+document.getElementById("pause-effect").innerHTML =
+  "このお申し込みは <strong>" + effectiveText() + "</strong> から休会となります。";
+document.getElementById("resume-effect").innerHTML =
+  "このお申し込みは <strong>" + effectiveText() + "</strong> から再開となります。";
+
+function show(id) {
+  document.getElementById("menu").style.display = "none";
+  document.querySelectorAll("section.flow").forEach(function (s) { s.classList.remove("active"); });
+  document.getElementById("done").classList.remove("active");
+  if (id) document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+document.getElementById("btn-plan").addEventListener("click", function () { show("flow-plan"); });
+document.getElementById("btn-pause").addEventListener("click", function () { show("flow-pause"); });
+document.getElementById("btn-resume").addEventListener("click", function () { show("flow-resume"); });
+document.querySelectorAll("[data-back]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.querySelectorAll("section.flow").forEach(function (s) { s.classList.remove("active"); });
+    document.getElementById("menu").style.display = "grid";
+    window.scrollTo(0, 0);
+  });
+});
+
+function postForm(form, values) {
+  const body = new URLSearchParams();
+  Object.keys(form.entries).forEach(function (k) { body.append(form.entries[k], values[k] || ""); });
+  return fetch(form.url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
+}
+
+function showDone(title, bodyText) {
+  document.querySelectorAll("section.flow").forEach(function (s) { s.classList.remove("active"); });
+  document.getElementById("done-title").textContent = title;
+  document.getElementById("done-body").textContent = bodyText;
+  document.getElementById("done").classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("plan-submit").addEventListener("click", function () {
+  const v = {
+    name: document.getElementById("plan-name").value.trim(),
+    tel: document.getElementById("plan-tel").value.trim(),
+    email: document.getElementById("plan-email").value.trim(),
+    current: state.planCurrent, next: state.planNext,
+    effect: effectiveText(), note: document.getElementById("plan-note").value.trim()
+  };
+  if (!v.name || !v.tel || !v.email || !v.current || !v.next) {
+    document.getElementById("plan-warn").style.display = "block"; return;
+  }
+  const btn = this; btn.disabled = true; btn.textContent = "送信中…";
+  postForm(FORM_PLAN, v).then(function () {
+    showDone("プラン変更のお手続きが完了しました",
+      v.name + " 様のプラン変更を受け付けました。" + effectiveText() + "から「" + v.next + "」に変更となります。");
+  }).catch(function () { btn.disabled = false; btn.textContent = "この内容で申し込む"; });
+});
+
+document.getElementById("pause-submit").addEventListener("click", function () {
+  const v = {
+    name: document.getElementById("pause-name").value.trim(),
+    tel: document.getElementById("pause-tel").value.trim(),
+    email: document.getElementById("pause-email").value.trim(),
+    current: state.pauseCurrent, effect: effectiveText(),
+    reason: document.getElementById("pause-reason").value.trim(),
+    note: document.getElementById("pause-note").value.trim()
+  };
+  if (!v.name || !v.tel || !v.email || !v.current) {
+    document.getElementById("pause-warn").style.display = "block"; return;
+  }
+  const btn = this; btn.disabled = true; btn.textContent = "送信中…";
+  postForm(FORM_PAUSE, v).then(function () {
+    showDone("休会のお手続きが完了しました",
+      v.name + " 様の休会を受け付けました。" + effectiveText() + "から休会となります。休会後1年間ご利用がない場合は退会となりますのでご注意ください。");
+  }).catch(function () { btn.disabled = false; btn.textContent = "この内容で申し込む"; });
+});
+
+document.getElementById("resume-submit").addEventListener("click", function () {
+  const v = {
+    name: document.getElementById("resume-name").value.trim(),
+    tel: document.getElementById("resume-tel").value.trim(),
+    email: document.getElementById("resume-email").value.trim(),
+    plan: state.resumePlan, effect: effectiveText(),
+    note: document.getElementById("resume-note").value.trim()
+  };
+  if (!v.name || !v.tel || !v.email || !v.plan) {
+    document.getElementById("resume-warn").style.display = "block"; return;
+  }
+  const btn = this; btn.disabled = true; btn.textContent = "送信中…";
+  postForm(FORM_RESUME, v).then(function () {
+    showDone("再開のお手続きが完了しました",
+      v.name + " 様の再開を受け付けました。" + effectiveText() + "から「" + v.plan + "」で再開となります。");
+  }).catch(function () { btn.disabled = false; btn.textContent = "この内容で申し込む"; });
+});
+</script>
+</body>
+</html>
